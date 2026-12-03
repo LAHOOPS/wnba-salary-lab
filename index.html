@@ -205,7 +205,7 @@ main{flex:1}
 <div class="app-hdr">
   <div>
     <h1>Welcome to WNBA SALARY LAB By LA HOOPS</h1>
-    <p>Add as many teams as you like. Cap $8,250,000 each, 12 standard spots plus 2 off-cap development spots.</p>
+    <p>Add as many teams as you like. Cap $7,910,000 each, 12 standard spots plus 2 off-cap development spots.</p>
   </div>
   <button id="reset">Reset to Default Rosters</button>
 </div>
@@ -320,7 +320,7 @@ main{flex:1}
 </footer>
 
 <script>
-const CAP=8250000, MAX=1580000, EPICMAX=1345000, ROSTER=12, DEVSLOTS=2;
+const CAP=7910000, MAX=1580000, EPICMAX=1345000, ROSTER=12, DEVSLOTS=2;
 // Format: name|2026 salary (D = developmental, - = not listed)|status|expected 2027 salary[|E = EPIC-eligible]
 // Status: P## protected until 20##, U UFA, R RFA, V Reserved, D dev rights, N no 2027 salary listed
 const RAW={
@@ -337,7 +337,9 @@ Indya Nivar|136098|D|280800
 Sika Koné|277500|V|277500
 DeWanna Bonner|116098|U|116098
 Shatori Walker-Kimbrough|142134|U|142134
-Brionna Jones|1000000|P28|1025000`],
+Brionna Jones|1000000|P28|1025000
+Rookie R27th|-|P|280800
+Rookie R42nd|-|P|280800`],
 CHI:['Chicago Sky',`Jacy Sheldon|402155|P27|454435
 Elizabeth Williams|600000|P27|600000
 Skylar Diggins|920000|P27|940000
@@ -352,8 +354,11 @@ Kate Martin|D|D|288600
 Courtney Vandersloot|750000|P27|750000
 Rachel Banham|425000|U|425000
 Azurá Stevens|1000000|P28|1050000
-Aicha Coulibaly|160244|N|160244`],
-CON:['Connecticut Sun',`Diamond Miller|536588|R|536588
+Aicha Coulibaly|160244|N|160244
+Rookie R11th|-|P|326720
+Rookie R12th|-|P|326720
+Rookie R35th|-|P|280800`],
+HOU:['Houston Comets',`Diamond Miller|536588|R|536588
 Hailey Van Lith|D|D|280800
 Ashlon Jackson|52683|V|280800
 Charlisse Leger-Walker|270000|P29|288600
@@ -366,7 +371,10 @@ Saniya Rivers|309622|P28|340585
 Kennedy Burke|1000000|U|1000000
 Nell Angloma|289133|P29|300698
 Brittney Griner|1190000|U|1190000
-Leila Lacan|289133|P28|318046`],
+Leila Lacan|289133|P28|318046
+Rookie R2nd|-|P|527612
+Rookie R17th|-|P|280800
+Rookie R32nd|-|P|280800`],
 IND:['Indiana Fever',`Kelsey Mitchell|1400000|U|1400000
 Michelle Onyiah|D|D|280800
 Myisha Hines-Allen|315000|U|315000
@@ -381,7 +389,10 @@ Makayla Timpson|277500|P28|305250
 Caitlin Clark|528846|P27|597596|E
 Bree Hall|D|D|280800
 Monique Billings|800000|P27|800000
-Tyasha Harris|400000|U|400000`],
+Tyasha Harris|400000|U|400000
+Rookie R10th|-|P|326720
+Rookie R25th|-|P|280800
+Rookie R40th|-|P|280800`],
 NYL:['New York Liberty',`Satou Sabally|815000|P27|855750
 Marine Fauthoux|72439|P27|288600
 Elizabeth Balogun|D|D|280800
@@ -396,7 +407,10 @@ Han Xu|277500|V|277500
 Marine Johannès|277500|R|277500
 Anneli Maley|17561|N|17561
 Breanna Stewart|1190000|P28|1249500
-Jonquel Jones|1190000|P28|1249500`],
+Jonquel Jones|1190000|P28|1249500
+Rookie R8th|-|P|349873
+Rookie R23rd|-|P|280800
+Rookie R38th|-|P|280800`],
 TOR:['Toronto Tempo',`Zaay Green|15366|N|15366
 Kiki Rice|355058|P29|369260
 Laura Juškaitė|270000|V|280800
@@ -412,7 +426,10 @@ Brittney Sykes|1190000|P27|1190000
 Isabelle Harrison|400000|U|400000
 Julie Allemand|425000|P27|425000
 Aneesah Morrow|331563|P28|364720
-Ornella Bankole|15366|N|15366`],
+Ornella Bankole|15366|N|15366
+Rookie R1st|-|P|565000
+Rookie R18th|-|P|280800
+Rookie R33rd|-|P|280800`],
 WAS:['Washington Mystics',`Shakira Austin|1190000|P28|1190000
 Michaela Onyenwere|700000|P27|735000
 Lauren Betts|407163|P29|423450
@@ -426,7 +443,11 @@ Cassandre Prosper|270000|P29|288600
 Lucy Olsen|277500|P28|305250
 Alicia Florez|210732|P27|288600
 Rori Harmon|270000|D|280800
-Darianna Littlepage-Buggs|D|D|280800`],
+Darianna Littlepage-Buggs|D|D|280800
+Rookie R3rd|-|P|492698
+Rookie R20th|-|P|280800
+Rookie R26th|-|P|280800
+Rookie R41st|-|P|280800`],
 DAL:['Dallas Wings',`Odyssey Sims|277500|U|277500
 Deja Kelly|D|D|280800
 Paige Bueckers|500000|P29|550000|Q
@@ -441,7 +462,11 @@ Haley Jones|18049|R|18049
 Jessica Shepard|1000000|P27|1050000
 Kitija Laksa|33841|N|33841
 Awak Kuier|525000|R|525000
-Azzi Fudd|500000|P29|520000`],
+Azzi Fudd|500000|P29|520000
+Rookie R9th|-|P|326720
+Rookie R13th|-|P|326720
+Rookie R24th|-|P|280800
+Rookie R30th|-|P|280800`],
 GSV:['Golden State Valkyries',`Gabby Williams|1190000|P28|1249500
 Kaitlyn Chen|277500|V|280800
 Laeticia Amihere|277500|R|277500
@@ -456,7 +481,10 @@ Tiffany Hayes|600000|U|600000
 Veronica Burton|925000|P28|971250
 Cecilia Zandalasini|500000|R|500000
 Aminata Gueye|10976|N|10976
-Kiah Stokes|375000|P27|386250`],
+Kiah Stokes|375000|P27|386250
+Rookie R14th|-|P|326720
+Rookie R29th|-|P|280800
+Rookie R44th|-|P|280800`],
 LVA:['Las Vegas Aces',`Jackie Young|1190000|U|1190000
 Kierstan Bell|277500|U|277500
 Janiah Barker|270000|P29|288600
@@ -471,7 +499,9 @@ Kalani Brown|22561|N|22561
 Brianna Turner|277500|U|277500
 A'ja Wilson|1400000|P28|1470000
 Jewell Loyd|800000|P28|840000
-Cheyenne Parker-Tyus|277500|U|277500`],
+Cheyenne Parker-Tyus|277500|U|277500
+Rookie R28th|-|P|280800
+Rookie R43rd|-|P|280800`],
 LAS:['Los Angeles Sparks',`Shyanne Sellers|D|D|280800
 Monique Akoa Makani|300000|P27|288600
 Chance Gray|270000|P29|288600
@@ -485,7 +515,12 @@ Ndjakalenga Mwenentanda|D|D|280800
 Erica Wheeler|625000|P27|625000
 Cameron Brink|493851|P27|558051
 Nneka Ogwumike|950000|U|950000
-Emma Cannon|277500|U|277500`],
+Emma Cannon|277500|U|277500
+Rookie R6th|-|P|401216
+Rookie R7th|-|P|374666
+Rookie R16th|-|P|280800
+Rookie R19th|-|P|280800
+Rookie R34th|-|P|280800`],
 MIN:['Minnesota Lynx',`Natasha Howard|700000|P27|735000
 Liatu King|D|D|280800
 Maya Caldwell|277500|R|277500
@@ -499,7 +534,9 @@ Dorka Juhász|318910|V|318910
 Kayla McBride|1190000|P28|1249500
 Emma Cechova|270000|V|280800
 Napheesa Collier|1400000|U|1400000
-Chloe Bibby|85732|V|280800`],
+Chloe Bibby|85732|V|280800
+Rookie R15th|-|P|326720
+Rookie R45th|-|P|280800`],
 PHX:['Phoenix Mercury',`Kelsey Plum|999999|U|999999
 Noemie Brochant|270000|V|280800
 Kahleah Copper|1200000|P27|1260000
@@ -512,7 +549,9 @@ Alyssa Thomas|1200000|P28|1200000
 Jovana Nogic|270000|V|280800
 Kyara Linskens|277500|V|277500
 Sami Whitcomb|735000|P27|700000
-Marta Suárez|79024|V|280800`],
+Marta Suárez|79024|V|280800
+Rookie R21st|-|P|280800
+Rookie R36th|-|P|280800`],
 POR:['Portland Fire',`Carla Leite|289133|P28|318046
 Sania Feagin|101524|N|101524
 Jordan Harrison|65854|V|280800
@@ -527,7 +566,10 @@ Frieda Bühner|241463|V|280800
 Emily Engstler|277500|R|277500
 Serah Williams|270000|P29|288600
 Karlie Samuelson|360000|U|360000
-Holly Winterburn|241463|V|280800`],
+Holly Winterburn|241463|V|280800
+Rookie R5th|-|P|429647
+Rookie R22nd|-|P|280800
+Rookie R37th|-|P|280800`],
 SEA:['Seattle Storm',`Natisha Hiedeman|750000|P27|775000
 Taylor Thierry|207561|V|280800
 Flau'jae Johnson|309622|P29|322007
@@ -541,7 +583,10 @@ Taina Mair|-|V|280800
 Jordan Horston|332278|V|332278
 Stefanie Dolson|750000|U|750000
 Katie Lou Samuelson|420000|P27|420000
-Mackenzie Holmes|277500|V|280800`]
+Mackenzie Holmes|277500|V|280800
+Rookie R4th|-|P|460094
+Rookie R31st|-|P|280800
+Rookie R39th|-|P|280800`]
 };
 const LABEL={P:'Protected',U:'UFA',R:'RFA',V:'Reserved',D:'Dev Spot',N:'No 2027 listing'};
 const COLORS=['#fdb927','#9b7bd8','#4cc9f0','#f77f50','#3ecf8e','#e6677a','#c0d860','#f4a6d7','#8ecae6','#ffb703','#b8a1ff','#6ee7b7','#ff9f68','#7aa2ff','#e0e0e0'];
@@ -591,6 +636,7 @@ function summary(k){
   el.querySelector('[data-s=chart]').innerHTML=act.map(p=>{const on=salary(p)>0;return `<div class="br" ${on?'':'style="opacity:.55"'}><span class="bn" title="${p.name}">${p.name}</span><span class="bt"><i class="b-${p.type}" style="width:${shown(p)/mx*100}%"></i></span><span class="bv">${on?fmt(salary(p)):'off '+fmt(pot(p))}</span></div>`}).join('');
   el.querySelector('[data-s=devwarn]').textContent=dev>DEVSLOTS?'More than 2 players in development spots.':'';
 }
+const initials=p=>{const m=p.name.match(/^Rookie R(\d+)/);return m?'R'+m[1]:p.name.split(' ').map(w=>w[0]).slice(0,2).join('');};
 const RC={P:'#4d8dff',U:'#f0a23b',R:'#e6677a',V:'#34c7c0',D:'#8b94a3',N:'#c9d1dc'};
 function rowHTML(p){
   const [lo,hi]=bounds(p), faLike='URVN'.includes(p.type);
@@ -603,11 +649,11 @@ function rowHTML(p){
   }
   if(faLike) ctl=`<button data-act="toggle" data-id="${p.id}">${p.active?'Let walk / cut':'Re-sign'}</button>`+inputs(p.active)+`<span class="nt">Floor ${fmt(lo)}</span>`;
   if(p.type==='D') ctl=`<button data-act="promote" data-id="${p.id}">${p.promoted?'Promoted to standard roster':'Off-cap development spot'}</button><span class="nt">Switch to ${p.promoted?'$0 off-cap':fmt(p.exp)+' standard'}</span>`;
-  const note=p.type==='D'?'Development rights':(p.s26===null?'2026: not listed':'2026: '+fmt(p.s26))+(p.until?', signed through '+p.until:'')+(p.type==='N'?', no 2027 salary listed':'');
+  const note=/^Rookie R\d/.test(p.name)?'Rookie contract, draft pick #'+p.name.match(/R(\d+)/)[1]:p.type==='D'?'Development rights':(p.s26===null?'2026: not listed':'2026: '+fmt(p.s26))+(p.until?', signed through '+p.until:'')+(p.type==='N'?', no 2027 salary listed':'');
   const dest=picked.has(p.id)?`<div class="dest">Send to <select data-act="dest" data-id="${p.id}" aria-label="Destination for ${p.name}">${sel.filter(k=>k&&k!==p.team).map(k=>`<option value="${k}" ${picked.get(p.id)===k?'selected':''}>${RAW[k][0]}</option>`).join('')}</select></div>`:'';
   return `<div class="row ${picked.has(p.id)?'sel':''} ${p.type!=='D'&&!p.active?'off':''}">
     <input type="checkbox" data-act="select" data-id="${p.id}" ${picked.has(p.id)?'checked':''} aria-label="Select ${p.name} for trade">
-    ${IMG[p.name]?`<img class="av" src="${IMG[p.name]}" alt="${p.name}" style="--k:${RC[p.type]}">`:`<div class="av" style="--k:${RC[p.type]}">${p.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>`}
+    ${IMG[p.name]?`<img class="av" src="${IMG[p.name]}" alt="${p.name}" style="--k:${RC[p.type]}">`:`<div class="av" style="--k:${RC[p.type]}">${initials(p)}</div>`}
     <div><span class="nm">${p.name}</span><span class="badge b-${p.type}">${LABEL[p.type]}</span><div class="nt">${POSL[POS[p.name]]||'Position not listed'} · ${note}</div>${p.epicNote?`<div class="nt" style="color:var(--ufa)">${p.epicNote}</div>`:''}</div>
     <div class="money">${fmt(salary(p))}</div>${ctl?`<div class="ctl">${ctl}</div>`:''}${dest}</div>`;
 }
@@ -667,7 +713,7 @@ function drawCmp(){
       for(const a of ps){a.x=Math.max(24+a.r,Math.min(376-a.r,a.x));a.y=Math.max(24+a.r,Math.min(356-a.r,a.y));}
     }
     const dots=ps.map(({p,r,x,y})=>{
-      const im=IMG[p.name], ini=p.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+      const im=IMG[p.name], ini=initials(p);
       return `<g><title>${p.name} (${POSL[POS[p.name]]||'position not listed'}): ${fmt(salary(p))}</title><clipPath id="cp${p.id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>`+
         (im?`<image href="${im}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" clip-path="url(#cp${p.id})" preserveAspectRatio="xMidYMid slice"/>`
           :`<circle cx="${x}" cy="${y}" r="${r}" fill="#262e3b"/><text x="${x}" y="${y+r*.25}" text-anchor="middle" style="font:700 ${Math.round(r*.7)}px Trebuchet MS,sans-serif;fill:#e8ebf0">${ini}</text>`)+
