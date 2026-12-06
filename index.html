@@ -758,7 +758,7 @@ document.addEventListener('click',e=>{
       const c={...p,id:players.length,team:to,from,xfer:'',sentTo:[]}; // copy joins the new team, original stays where it is (waived)
       if(p.type==='D')c.cut=false; else c.active=true;
       players.push(c); p.sentTo.push(to); p.xfer='';
-      setMsg(`${p.name} stays on ${RAW[from][0]} (waived) and was added to ${RAW[to][0]}.`+(sel.includes(to)?'':' That team is not on screen, pick it in a dropdown to see them.'),'good');
+      setMsg(`${'URVN'.includes(p.type)?'Let go':'Waived'} ${p.name} and added to ${RAW[to][0]}.`,'good');
     }
   }
   render();
