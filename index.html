@@ -601,19 +601,20 @@ function init(){
   for(const [team,[,txt]] of Object.entries(RAW)) for(const line of txt.split('\n')){
     const [name,s,code,exp,flag]=line.split('|'), e=+exp, s26=(s==='D'||s==='-')?null:+s, t=code[0], em=flag==='B'?1470000:EPICMAX;
     players.push({id:id++,team,name,type:t,exp:e,s26,until:code.length>1?'20'+code.slice(1):'',epicOK:!!flag&&'EBQ'.includes(flag),epicNote:{E:'EPIC eligible in 2027, around $1,345,000',B:'EPIC: already signed, $6.3M over 4 years',Q:'EPIC eligible in 2028, 2028 max not confirmed (toggle uses $1,345,000 as a what-if)'}[flag]||'',
-      min:s26===null?e:Math.min(s26,e),val:e,epic:flag==='B',epicMax:em,epicAmt:em,promoted:false,active:t!=='D'&&t!=='N'});
+      min:s26===null?e:Math.min(s26,e),val:e,epic:flag==='B',epicMax:em,epicAmt:em,promoted:false,rookie:/^Rookie R\d/.test(name),devRook:false,devSal:0,active:t!=='D'&&t!=='N'});
   }
   sel=['','']; picked.clear(); setMsg(START_MSG); render();
 }
-function counts(p){return p.type==='D'?p.promoted:p.active;}
+function counts(p){if(p.devRook)return false;return p.type==='D'?p.promoted:p.active;}
 function salary(p){
+  if(p.devRook) return p.active?p.devSal:0; // rookie moved to a developmental spot: $0 up to the $280,800 minimum
   if(p.type==='D') return p.promoted?p.exp:0;
   if(!p.active) return 0;
   if(p.type==='P') return p.epic?p.epicAmt:p.exp;
   return p.val;
 }
-const bounds=p=>p.type==='P'?[Math.min(p.exp,p.epicMax),p.epicMax]:[p.min,Math.max(MAX,p.exp)];
-const fld=p=>p.type==='P'?'epicAmt':'val';
+const bounds=p=>p.devRook?[0,280800]:p.type==='P'?[Math.min(p.exp,p.epicMax),p.epicMax]:[p.min,Math.max(MAX,p.exp)];
+const fld=p=>p.devRook?'devSal':p.type==='P'?'epicAmt':'val';
 function setMsg(t,c){const m=$('msg');m.textContent=t;m.className=c||'';}
 const teamTotal=k=>players.filter(p=>p.team===k).reduce((s,p)=>s+salary(p),0);
 
@@ -621,7 +622,7 @@ function summary(k){
   const list=players.filter(p=>p.team===k), el=k?document.querySelector('.team[data-team="'+k+'"]'):null;
   if(!el)return;
   const total=list.reduce((s,p)=>s+salary(p),0), roster=list.filter(counts).length;
-  const dev=list.filter(p=>p.type==='D'&&!p.promoted).length, left=CAP-total;
+  const dev=list.filter(p=>(p.type==='D'&&!p.promoted)||(p.devRook&&p.active)).length, left=CAP-total;
   el.querySelector('.bar i').style.width=Math.min(100,total/CAP*100)+'%';
   el.querySelector('.bar i').className=left<0?'over':'';
   el.querySelector('[data-s=total]').textContent=fmt(total);
@@ -631,7 +632,7 @@ function summary(k){
   const ro=el.querySelector('[data-s=roster]');
   ro.textContent=roster+' / '+ROSTER+' standard'+(dev?' + '+dev+' dev':'');
   ro.className=roster>ROSTER?'warn':'';
-  const pot=p=>p.type==='P'||p.type==='D'?(p.type==='P'&&p.epic?p.epicAmt:p.exp):p.val, shown=p=>salary(p)>0?salary(p):pot(p); // everyone is charted; off-roster players show their potential faded
+  const pot=p=>p.devRook?p.devSal:p.type==='P'||p.type==='D'?(p.type==='P'&&p.epic?p.epicAmt:p.exp):p.val, shown=p=>salary(p)>0?salary(p):pot(p); // everyone is charted; off-roster players show their potential faded
   const act=[...list].sort((a,b)=>(salary(b)>0)-(salary(a)>0)||shown(b)-shown(a)), mx=Math.max(1500000,...act.map(shown));
   el.querySelector('[data-s=chart]').innerHTML=act.map(p=>{const on=salary(p)>0;return `<div class="br" ${on?'':'style="opacity:.55"'}><span class="bn" title="${p.name}">${p.name}</span><span class="bt"><i class="b-${p.type}" style="width:${shown(p)/mx*100}%"></i></span><span class="bv">${on?fmt(salary(p)):'off '+fmt(pot(p))}</span></div>`}).join('');
   el.querySelector('[data-s=devwarn]').textContent=dev>DEVSLOTS?'More than 2 players in development spots.':'';
@@ -645,11 +646,12 @@ function rowHTML(p){
   let ctl='';
   if(p.type==='P'){
     ctl=`<button data-act="toggle" data-id="${p.id}">${p.active?'Waive (to $0)':'Re-add to roster'}</button>`;
+    if(p.rookie) ctl+=`<button data-act="devrook" data-id="${p.id}">${p.devRook?'Developmental player: on':'Make developmental player'}</button>`+(p.devRook?inputs(p.active)+`<span class="nt">$0 to ${fmt(hi)} (minimum pro contract)</span>`:'');
     if(p.epicOK) ctl+=`<button data-act="epic" data-id="${p.id}">${p.epic?'EPIC extension: on · '+fmt(p.epicAmt):'Standard '+fmt(p.exp)+' · switch to EPIC'}</button>`+(p.epic?inputs(p.active)+`<span class="nt">Floor ${fmt(lo)}, EPIC max ${fmt(hi)}</span>`:'');
   }
   if(faLike) ctl=`<button data-act="toggle" data-id="${p.id}">${p.active?'Let walk / cut':'Re-sign'}</button>`+inputs(p.active)+`<span class="nt">Floor ${fmt(lo)}</span>`;
   if(p.type==='D') ctl=`<button data-act="promote" data-id="${p.id}">${p.promoted?'Promoted to standard roster':'Off-cap development spot'}</button><span class="nt">Switch to ${p.promoted?'$0 off-cap':fmt(p.exp)+' standard'}</span>`;
-  const note=/^Rookie R\d/.test(p.name)?'Rookie contract, draft pick #'+p.name.match(/R(\d+)/)[1]:p.type==='D'?'Development rights':(p.s26===null?'2026: not listed':'2026: '+fmt(p.s26))+(p.until?', signed through '+p.until:'')+(p.type==='N'?', no 2027 salary listed':'');
+  const note=p.rookie?(p.devRook?'Rookie as developmental player (uses a dev spot), draft pick #':'Rookie contract, draft pick #')+p.name.match(/R(\d+)/)[1]:p.type==='D'?'Development rights':(p.s26===null?'2026: not listed':'2026: '+fmt(p.s26))+(p.until?', signed through '+p.until:'')+(p.type==='N'?', no 2027 salary listed':'');
   const dest=picked.has(p.id)?`<div class="dest">Send to <select data-act="dest" data-id="${p.id}" aria-label="Destination for ${p.name}">${sel.filter(k=>k&&k!==p.team).map(k=>`<option value="${k}" ${picked.get(p.id)===k?'selected':''}>${RAW[k][0]}</option>`).join('')}</select></div>`:'';
   return `<div class="row ${picked.has(p.id)?'sel':''} ${p.type!=='D'&&!p.active?'off':''}">
     <input type="checkbox" data-act="select" data-id="${p.id}" ${picked.has(p.id)?'checked':''} aria-label="Select ${p.name} for trade">
@@ -739,6 +741,7 @@ document.addEventListener('click',e=>{
   if(a==='toggle')p.active=!p.active;
   if(a==='epic')p.epic=!p.epic;
   if(a==='promote')p.promoted=!p.promoted;
+  if(a==='devrook')p.devRook=!p.devRook;
   render();
 });
 document.addEventListener('change',e=>{
@@ -762,7 +765,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{
   const el=e.target; if(el.dataset.act!=='offer')return;
   const p=players[+el.dataset.id], [lo,hi]=bounds(p), raw=Number(el.value);
-  if(el.type==='number'&&(!raw||raw<lo))return; // clamped on blur
+  if(el.type==='number'&&(el.value===''||raw<lo))return; // clamped on blur
   const v=Math.max(lo,Math.min(hi,raw)); p[fld(p)]=v;
   const row=el.closest('.row'); row.querySelectorAll('[data-act=offer]').forEach(x=>{if(x!==el)x.value=v;});
   row.querySelector('.money').textContent=fmt(v); refresh();
