@@ -174,6 +174,8 @@ main{flex:1}
 #app .lgd svg{vertical-align:middle;margin-right:6px}
 #app .av{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#262e3b;border:3px solid var(--k,#8b94a3);display:flex;align-items:center;justify-content:center;font:700 15px "Trebuchet MS",sans-serif;color:#e8ebf0;overflow:hidden}
 #app .foot{max-width:1280px;margin:-20px auto 30px;padding:0 20px;color:var(--mut);font-size:12px}
+#app .xf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#app .team .xf select{width:auto;margin:0;padding:4px 8px;font:13px "Trebuchet MS",sans-serif;color:var(--tx)}
 #app{padding-bottom:40px}
 </style>
 </head>
@@ -601,7 +603,7 @@ function init(){
   for(const [team,[,txt]] of Object.entries(RAW)) for(const line of txt.split('\n')){
     const [name,s,code,exp,flag]=line.split('|'), e=+exp, s26=(s==='D'||s==='-')?null:+s, t=code[0], em=flag==='B'?1470000:EPICMAX;
     players.push({id:id++,team,name,type:t,exp:e,s26,until:code.length>1?'20'+code.slice(1):'',epicOK:!!flag&&'EBQ'.includes(flag),epicNote:{E:'EPIC eligible in 2027, around $1,345,000',B:'EPIC: already signed, $6.3M over 4 years',Q:'EPIC eligible in 2028, 2028 max not confirmed (toggle uses $1,345,000 as a what-if)'}[flag]||'',
-      min:s26===null?e:Math.min(s26,e),val:e,epic:flag==='B',epicMax:em,epicAmt:em,promoted:false,rookie:/^Rookie R\d/.test(name),devRook:false,devSal:0,active:t!=='D'&&t!=='N'});
+      min:s26===null?e:Math.min(s26,e),val:e,epic:flag==='B',epicMax:em,epicAmt:em,promoted:false,rookie:/^Rookie R\d/.test(name),devRook:false,devSal:0,cut:false,xfer:'',sentTo:[],active:t!=='D'&&t!=='N'});
   }
   sel=['','']; picked.clear(); setMsg(START_MSG); render();
 }
@@ -622,7 +624,7 @@ function summary(k){
   const list=players.filter(p=>p.team===k), el=k?document.querySelector('.team[data-team="'+k+'"]'):null;
   if(!el)return;
   const total=list.reduce((s,p)=>s+salary(p),0), roster=list.filter(counts).length;
-  const dev=list.filter(p=>(p.type==='D'&&!p.promoted)||(p.devRook&&p.active)).length, left=CAP-total;
+  const dev=list.filter(p=>(p.type==='D'&&!p.promoted&&!p.cut)||(p.devRook&&p.active)).length, left=CAP-total;
   el.querySelector('.bar i').style.width=Math.min(100,total/CAP*100)+'%';
   el.querySelector('.bar i').className=left<0?'over':'';
   el.querySelector('[data-s=total]').textContent=fmt(total);
@@ -637,6 +639,7 @@ function summary(k){
   el.querySelector('[data-s=chart]').innerHTML=act.map(p=>{const on=salary(p)>0;return `<div class="br" ${on?'':'style="opacity:.55"'}><span class="bn" title="${p.name}">${p.name}</span><span class="bt"><i class="b-${p.type}" style="width:${shown(p)/mx*100}%"></i></span><span class="bv">${on?fmt(salary(p)):'off '+fmt(pot(p))}</span></div>`}).join('');
   el.querySelector('[data-s=devwarn]').textContent=dev>DEVSLOTS?'More than 2 players in development spots.':'';
 }
+const defaultDest=p=>p.xfer&&p.xfer!==p.team?p.xfer:(sel.filter(k=>k&&k!==p.team)[0]||KEYS.find(k=>k!==p.team));
 const initials=p=>{const m=p.name.match(/^Rookie R(\d+)/);return m?'R'+m[1]:p.name.split(' ').map(w=>w[0]).slice(0,2).join('');};
 const RC={P:'#4d8dff',U:'#f0a23b',R:'#e6677a',V:'#34c7c0',D:'#8b94a3',N:'#c9d1dc'};
 function rowHTML(p){
@@ -650,13 +653,17 @@ function rowHTML(p){
     if(p.epicOK) ctl+=`<button data-act="epic" data-id="${p.id}">${p.epic?'EPIC extension: on · '+fmt(p.epicAmt):'Standard '+fmt(p.exp)+' · switch to EPIC'}</button>`+(p.epic?inputs(p.active)+`<span class="nt">Floor ${fmt(lo)}, EPIC max ${fmt(hi)}</span>`:'');
   }
   if(faLike) ctl=`<button data-act="toggle" data-id="${p.id}">${p.active?'Let walk / cut':'Re-sign'}</button>`+inputs(p.active)+`<span class="nt">Floor ${fmt(lo)}</span>`;
-  if(p.type==='D') ctl=`<button data-act="promote" data-id="${p.id}">${p.promoted?'Promoted to standard roster':'Off-cap development spot'}</button><span class="nt">Switch to ${p.promoted?'$0 off-cap':fmt(p.exp)+' standard'}</span>`;
+  if(p.type==='D') ctl=`<button data-act="cut" data-id="${p.id}">${p.cut?'Re-add rights':'Waive rights'}</button>`+(p.cut?'':`<button data-act="promote" data-id="${p.id}">${p.promoted?'Promoted to standard roster':'Off-cap development spot'}</button><span class="nt">Switch to ${p.promoted?'$0 off-cap':fmt(p.exp)+' standard'}</span>`);
+  if(p.type==='D'?p.cut:!p.active){ // waived or cut: offer a transfer to any team
+    const dst=defaultDest(p);
+    ctl+=`<span class="xf"><select data-act="xfer" data-id="${p.id}" aria-label="Transfer ${p.name} to">${KEYS.filter(k=>k!==p.team).map(k=>`<option value="${k}" ${k===dst?'selected':''}>${RAW[k][0]}</option>`).join('')}</select><button data-act="xferdo" data-id="${p.id}" ${p.sentTo.includes(dst)?'disabled':''}>${p.sentTo.includes(dst)?'Added to '+nick(dst):'Transfer to '+nick(dst)}</button>${p.sentTo.length?`<span class="nt">Also added to ${p.sentTo.map(nick).join(', ')}</span>`:''}</span>`;
+  }
   const note=p.rookie?(p.devRook?'Rookie as developmental player (uses a dev spot), draft pick #':'Rookie contract, draft pick #')+p.name.match(/R(\d+)/)[1]:p.type==='D'?'Development rights':(p.s26===null?'2026: not listed':'2026: '+fmt(p.s26))+(p.until?', signed through '+p.until:'')+(p.type==='N'?', no 2027 salary listed':'');
   const dest=picked.has(p.id)?`<div class="dest">Send to <select data-act="dest" data-id="${p.id}" aria-label="Destination for ${p.name}">${sel.filter(k=>k&&k!==p.team).map(k=>`<option value="${k}" ${picked.get(p.id)===k?'selected':''}>${RAW[k][0]}</option>`).join('')}</select></div>`:'';
-  return `<div class="row ${picked.has(p.id)?'sel':''} ${p.type!=='D'&&!p.active?'off':''}">
+  return `<div class="row ${picked.has(p.id)?'sel':''} ${(p.type!=='D'&&!p.active)||p.cut?'off':''}">
     <input type="checkbox" data-act="select" data-id="${p.id}" ${picked.has(p.id)?'checked':''} aria-label="Select ${p.name} for trade">
     ${IMG[p.name]?`<img class="av" src="${IMG[p.name]}" alt="${p.name}" style="--k:${RC[p.type]}">`:`<div class="av" style="--k:${RC[p.type]}">${initials(p)}</div>`}
-    <div><span class="nm">${p.name}</span><span class="badge b-${p.type}">${LABEL[p.type]}</span><div class="nt">${POSL[POS[p.name]]||'Position not listed'} · ${note}</div>${p.epicNote?`<div class="nt" style="color:var(--ufa)">${p.epicNote}</div>`:''}</div>
+    <div><span class="nm">${p.name}</span><span class="badge b-${p.type}">${LABEL[p.type]}</span><div class="nt">${POSL[POS[p.name]]||'Position not listed'} · ${note}${p.from?', added from '+RAW[p.from][0]:''}</div>${p.epicNote?`<div class="nt" style="color:var(--ufa)">${p.epicNote}</div>`:''}</div>
     <div class="money">${fmt(salary(p))}</div>${ctl?`<div class="ctl">${ctl}</div>`:''}${dest}</div>`;
 }
 function panel(k,i){
@@ -738,10 +745,22 @@ document.addEventListener('click',e=>{
   const a=el.dataset.act;
   if(a==='remove'){sel.splice(+el.dataset.idx,1);picked.clear();render();return;}
   const p=players[+el.dataset.id];
+  if(p.sentTo.length&&((a==='toggle'&&!p.active)||(a==='cut'&&p.cut))){setMsg(`${p.name} was already added to another team, so they can't be re-signed here.`,'warn');render();return;}
   if(a==='toggle')p.active=!p.active;
   if(a==='epic')p.epic=!p.epic;
   if(a==='promote')p.promoted=!p.promoted;
   if(a==='devrook')p.devRook=!p.devRook;
+  if(a==='cut'){p.cut=!p.cut;if(p.cut)p.promoted=false;}
+  if(a==='xferdo'){
+    const to=defaultDest(p), from=p.team;
+    if(p.sentTo.includes(to)||players.some(q=>q.team===to&&q.name===p.name)) setMsg(`${p.name} is already on ${RAW[to][0]}.`,'warn');
+    else{
+      const c={...p,id:players.length,team:to,from,xfer:'',sentTo:[]}; // copy joins the new team, original stays where it is (waived)
+      if(p.type==='D')c.cut=false; else c.active=true;
+      players.push(c); p.sentTo.push(to); p.xfer='';
+      setMsg(`${p.name} stays on ${RAW[from][0]} (waived) and was added to ${RAW[to][0]}.`+(sel.includes(to)?'':' That team is not on screen, pick it in a dropdown to see them.'),'good');
+    }
+  }
   render();
 });
 document.addEventListener('change',e=>{
@@ -756,6 +775,7 @@ document.addEventListener('change',e=>{
     if(el.checked&&d&&d!==p.team) picked.set(p.id,d); else {picked.delete(p.id); if(el.checked) setMsg('Select a second team first, then pick players to send there.','warn');}
     render(); return;
   }
+  if(a==='xfer'){players[+el.dataset.id].xfer=el.value;render();return;}
   if(a==='dest'){picked.set(+el.dataset.id,el.value);return;}
   if(a==='offer'){
     const p=players[+el.dataset.id], [lo,hi]=bounds(p);
